@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try GeoQuiz OFFLINE — Soal Siap Pakai</title>
+<style>
+  body{margin:0;min-height:100vh;background:#f4f4f6;color:#1c1c1e;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:18px}
+  .wrap{max-width:560px;margin:auto}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:12px;color:#6e6e73;margin-bottom:14px}
+  .box{background:#fff;border:1px solid #d7d7dc;border-radius:12px;padding:16px}
+  .hud{display:flex;justify-content:space-between;font-size:12px;margin-bottom:12px}
+  .q{font-size:14px;line-height:1.6;margin-bottom:12px}
+  button{display:block;width:100%;text-align:left;padding:11px;margin:6px 0;
+    border:1px solid #c9c9cf;border-radius:9px;background:#fff;font-family:inherit;
+    font-size:13px;cursor:pointer}
+  button:hover{background:#eef4ff;border-color:#007aff}
+  button.done{background:#e9f7ee;border-color:#34c759}
+  button.wrong{background:#ffe9e9;border-color:#ff3b30}
+  #next{margin-top:12px;background:#007aff;color:#fff;text-align:center;font-weight:bold}
+  #feedback{margin-top:16px;font-size:12px}
+  label{display:block;margin:8px 0}
+  #report{margin-top:10px;background:#007aff;color:#fff;text-align:center;font-weight:bold}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TRY GEOQUIZ</h1>
+  <div class="sub">VERSI OFFLINE. Download saat online, buka kapan saja tanpa internet. Soal sudah disediakan. Tanpa emoji.</div>
+  <div class="box">
+    <div class="hud"><span>NOMOR <b id="num">1</b>/<span id="total">20</span></span><span>SKOR <b id="score">0</b></span></div>
+    <div class="q" id="q"></div>
+    <div id="opts"></div>
+    <button id="next" class="hide" onclick="next()">LANJUT</button>
+  </div>
+  <div id="feedback" class="box hide">
+    <b>SELESAI.</b> Skor akhir: <span id="final"></span>/20
+    <p>Pilih kekurangan yang kamu temukan:</p>
+    <label><input type="checkbox" value="soal sulit"> soal terlalu sulit</label>
+    <label><input type="checkbox" value="tanpa gambar"> tidak ada gambar</label>
+    <label><input type="checkbox" value="pilihan membingungkan"> pilihan membingungkan</label>
+    <label><input type="checkbox" value="terlalu singkat"> terlalu singkat</label>
+    <button id="report" onclick="kirim()">KIRIM MASUKAN</button>
+    <p id="thanks" class="hide">Masukan tersimpan di perangkatmu. Terima kasih.</p>
+  </div>
+</div>
+<script>
+var SOAL=[
+ ["Ibu kota Indonesia adalah?",["Jakarta","Bandung","Surabaya","Medan"],"Jakarta"],
+ ["Gunung tertinggi di dunia bernama?",["Everest","Fuji","Merapi","Kilimanjaro"],"Everest"],
+ ["Benua tempat Indonesia berada?",["Asia","Afrika","Eropa","Amerika"],"Asia"],
+ ["Sungai terpanjang di Afrika?",["Nil","Amazon","Mekong","Danube"],"Nil"],
+ ["Bahasa resmi Jepang?",["Jepang","Korea","Mandarin","Inggris"],"Jepang"],
+ ["Ibu kota Australia?",["Canberra","Sydney","Melbourne","Perth"],"Canberra"],
+ ["Negara dengan kubah Taj Mahal?",["India","Pakistan","Iran","Turki"],"India"],
+ ["Laut yang memisahkan Indonesia dan Australia?",["Laut Timor","Laut China Selatan","Samudra Hindia","Laut Jawa"],"Laut Timor"],
+ ["Ibu kota ASEAN di Malaysia?",["Kuala Lumpur","Singapura","Bangkok","Jakarta"],"Kuala Lumpur"],
+ ["Gunung api aktif di Yogyakarta?",["Merapi","Bromo","Semeru","Krakatau"],"Merapi"],
+ ["Sungai terpanjang di dunia?",["Nil","Amazon","Yangtze","Mississippi"],"Nil"],
+ ["Ibu kota Korea Selatan?",["Seoul","Pyongyang","Tokyo","Beijing"],"Seoul"],
+ ["Negara asal pizza?",["Italia","Prancis","Spanyol","Jerman"],"Italia"],
+ ["Kota dengan Menara Eiffel?",["Paris","London","Roma","Madrid"],"Paris"],
+ ["Pulau terbesar di Indonesia?",["Kalimantan","Sumatera","Jawa","Sulawesi"],"Kalimantan"],
+ ["Ibu kota Mesir?",["Kairo","Alexandria","Riyadh","Teheran"],"Kairo"],
+ ["Negara yang terkenal dengan sushi?",["Jepang","Thailand","Vietnam","India"],"Jepang"],
+ ["Gunung di Jepang yang ikonik?",["Fuji","Everest","Aconcagua","Matterhorn"],"Fuji"],
+ ["Ibu kota Brasil?",["Brasilia","Rio de Janeiro","Sao Paulo","Salvador"],"Brasilia"],
+ ["Samudra terbesar di Bumi?",["Pasifik","Atlantik","Hindia","Arktik"],"Pasifik"]
+];
+var i=0, skor=0, jawab=[];
+document.getElementById("total").textContent=SOAL.length;
+function gambar(){
+  document.getElementById("num").textContent=i+1;
+  document.getElementById("score").textContent=skor;
+  document.getElementById("q").textContent=SOAL[i][0];
+  var box=document.getElementById("opts"); box.innerHTML="";
+  SOAL[i][1].forEach(function(o,idx){
+    var b=document.createElement("button"); b.textContent="["+(idx+1)+"] "+o;
+    b.onclick=function(){
+      if(jawab[i]!==undefined) return;
+      jawab[i]=o;
+      if(o===SOAL[i][2]){skor++; b.className="done";} else {b.className="wrong";}
+      document.getElementById("score").textContent=skor;
+      document.getElementById("next").className="";
+    };
+    box.appendChild(b);
+  });
+  document.getElementById("next").className="hide";
+}
+function next(){
+  if(i<SOAL.length-1){i++;gambar();}
+  else{
+    document.getElementById("feedback").className="box";
+    document.getElementById("final").textContent=skor;
+  }
+}
+function kirim(){
+  var pilih=[].slice.call(document.querySelectorAll("#feedback input:checked")).map(function(x){return x.value;});
+  localStorage.setItem("geoquiz-masukan",JSON.stringify(pilih));
+  document.getElementById("thanks").className="";
+}
+gambar();
+</script>
+</body>
+</html>
